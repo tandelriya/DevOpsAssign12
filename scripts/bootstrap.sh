@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+echo "Scaffold bootstrap helper"
+echo "To run Django locally (without Docker):"
+echo "  cd scaffold/django_app"
+echo "  python3 -m venv venv"
+echo "  source venv/bin/activate"
+echo "  pip install -r requirements.txt"
+echo "  # Ensure PostgreSQL is available and env vars are set, or modify settings.py to sqlite."
+echo "  python manage.py migrate"
+echo "  python manage.py runserver 0.0.0.0:8000"
+echo ""
+echo "To run with Docker Compose:"
+echo "  cd scaffold"
+echo "  docker compose up --build"

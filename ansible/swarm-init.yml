@@ -1,0 +1,25 @@
+---
+- name: Initialize the Swarm Manager
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Initialize Docker Swarm
+      command: docker swarm init --advertise-addr {{ ansible_host }}
+      register: swarm_init_result
+      ignore_errors: yes
+    - name: Get the worker join token
+      command: docker swarm join-token -q worker
+      register: swarm_worker_token
+      when: "'This node is already part of a swarm' not in swarm_init_result.stderr"
+
+- name: Join the Worker Nodes to the Swarm
+  hosts: workers
+  become: yes
+  tasks:
+    - name: Join the Swarm as a worker
+      command: >
+        docker swarm join
+        --token {{ hostvars[groups['manager'][0]]['swarm_worker_token'].stdout }}
+        {{ hostvars[groups['manager'][0]]['ansible_host'] }}:2377
+      when: hostvars[groups['manager'][0]]['swarm_worker_token'].stdout is defined
+      ignore_errors: yes
